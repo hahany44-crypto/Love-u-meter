@@ -162,3 +162,6 @@ create policy "players upload backgrounds for their rooms"
     bucket_id = 'backgrounds'
     and public.is_room_member(((storage.foldername(name))[1])::uuid)
   );
+
+-- ---------- Make the API see the new tables and functions right away ----------
+notify pgrst, 'reload schema';
