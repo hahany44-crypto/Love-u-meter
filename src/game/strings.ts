@@ -1,0 +1,90 @@
+import type { Lang } from '../content/types'
+
+const G = {
+  level: { ar: 'المرحلة', en: 'Round' },
+  l1Name: { ar: 'نفس السؤال', en: 'Same Question' },
+  l2Name: { ar: 'تعرفني قد إيه؟', en: 'How Well Do You Know Me?' },
+  l3Name: { ar: 'نقط الالتقاء', en: 'Where We Meet' },
+  finalName: { ar: 'النتيجة', en: 'The Result' },
+  welcomeBody: {
+    ar: 'تلات مراحل، وفي الآخر الـ Meter هيقولكم متوافقين قد إيه. بس الأهم إنه هيوريكم الحاجات اللي بتجمعكم.',
+    en: 'Three rounds. At the end, the Meter shows how compatible you are. More importantly, it shows what you share.',
+  },
+  ready: { ar: 'أنا جاهز ❤️', en: "I'm ready ❤️" },
+  next: { ar: 'اللي بعده', en: 'Next' },
+  waitingFor: { ar: 'مستنيين {name}…', en: 'Waiting for {name}…' },
+  l1Intro: {
+    ar: 'هتجاوبوا انتوا الاتنين على نفس السؤال. بعد ما الاتنين يبعتوا، الإجابتين هيظهروا، وكل واحد يقيّم إجابة التاني من 0 لـ 100.',
+    en: "You'll both answer the same question. Once both of you submit, the answers appear and you rate each other's answer from 0 to 100.",
+  },
+  l2Intro: {
+    ar: 'كل واحد هيجاوب على سؤال عن نفسه، والسؤال هيروح للتاني يخمّن إجابتك. يا ترى عارفين بعض قد إيه؟',
+    en: "Each of you answers a question about yourself, then your partner guesses your answer. How well do you really know each other?",
+  },
+  l3Intro: {
+    ar: 'هتظهرلكم 10 كلمات. كل واحد يرتّبهم من الأكتر للأقل حبًا. بعدها هنلعب على أول حاجة بتحبوها انتوا الاتنين.',
+    en: "You'll each get 10 words. Rank them from most to least loved. Then we'll play on the first thing you both love.",
+  },
+  writeAnswer: { ar: 'اكتب إجابتك هنا…', en: 'Write your answer…' },
+  send: { ar: 'ابعت', en: 'Submit' },
+  sent: { ar: 'إجابتك اتبعتت ✓', en: 'Answer sent ✓' },
+  yourAnswer: { ar: 'إجابتك', en: 'Your answer' },
+  answerOf: { ar: 'إجابة {name}', en: "{name}'s answer" },
+  rateIt: { ar: 'إجابة {name} عجبتك قد إيه؟', en: "How much do you like {name}'s answer?" },
+  l1ResultLbl: { ar: 'متوسط تقييمكم لبعض', en: 'Your average rating of each other' },
+  continue: { ar: 'نكمّل', en: 'Continue' },
+  aboutYou: { ar: 'سؤال عنك', en: 'About you' },
+  guessFor: { ar: 'خمّن إجابة {name}', en: "Guess {name}'s answer" },
+  chose: { ar: '{name} اختار', en: '{name} chose' },
+  guessed: { ar: '{name} خمّن', en: '{name} guessed' },
+  right: { ar: 'صح! 🎯', en: 'Right! 🎯' },
+  wrong: { ar: 'مش المرة دي', en: 'Not this time' },
+  l2ResultLbl: { ar: 'معرفتكم ببعض', en: 'How well you know each other' },
+  l2Correct: { ar: 'خمّنتوا صح {n} من 10', en: 'You guessed {n} of 10 right' },
+  rankHelp: { ar: 'اضغط على الكلمات بالترتيب: الأول هو أكتر حاجة بتحبها', en: 'Tap the words in order: first is the one you love most' },
+  rankDone: { ar: 'تمام، ابعت الترتيب', en: 'Send my ranking' },
+  reset: { ar: 'من الأول', en: 'Reset' },
+  l3ResultLbl: { ar: 'توافق رغباتكم', en: 'How your loves line up' },
+  firstShared: { ar: 'أول حاجة بتحبوها انتوا الاتنين', en: 'The first thing you both love' },
+  miniStart: { ar: 'يلا نلعب عليها 5 أسئلة لطاف', en: "Let's play 5 sweet questions about it" },
+  yourRanking: { ar: 'ترتيبك', en: 'Your ranking' },
+  rankingOf: { ar: 'ترتيب {name}', en: "{name}'s ranking" },
+  correctIs: { ar: 'الإجابة الصح', en: 'Correct answer' },
+  bothRight: { ar: 'الاتنين جبتوها صح! 🎉', en: 'You both got it! 🎉' },
+  agreed: { ar: 'اتفقتوا! 💞', en: 'You agree! 💞' },
+  differ: { ar: 'مختلفين، ودي حاجة حلوة برضه 😄', en: "Different picks, and that's fine too 😄" },
+  sameWrong: { ar: 'نفس الإجابة! بس مش هي الصح 😅', en: 'Same answer! Just not the right one 😅' },
+  oneRight: { ar: 'واحد بس فيكم جابها صح 😉', en: 'Only one of you got it 😉' },
+  dinnerOn: { ar: 'يبقى العشا النهارده اتحدد 😋', en: "Looks like tonight's dinner is decided 😋" },
+  tripOn: { ar: 'اتحطت في خطة السفر ✈️', en: 'Added to the travel plan ✈️' },
+  finalTitle: { ar: 'Love U Meter', en: 'Love U Meter' },
+  whatBonds: { ar: 'الحاجات اللي بتجمعكم', en: 'What brings you together' },
+  bondTop: { ar: 'انتوا الاتنين حاطين {topics} في أول 3 حاجات بتحبوها.', en: 'You both put {topics} in your top three.' },
+  bondKnow: { ar: '{a} عارف {b} كويس: «{q}»', en: '{a} knows {b} well: “{q}”' },
+  bondL1: { ar: 'قيّمتوا إجابات بعض عالي في: «{q}»', en: 'You loved each other’s answers to: “{q}”' },
+  bondMini: { ar: 'اتفقتوا في {n} من {m} في ميني جيم {topic}.', en: 'You matched {n} of {m} in the {topic} mini-game.' },
+  bondClose: {
+    ar: 'كل اتنين بيختلفوا في حاجات، وده طبيعي. بس الحاجات اللي فوق دي هي أساسكم. ابنوا عليها وكبّروها 🌱',
+    en: 'Every couple differs on some things, and that is normal. The things above are your foundation. Build on them and help them grow 🌱',
+  },
+  playAgain: { ar: 'نلعب تاني 🔁', en: 'Play again 🔁' },
+  seeHistory: { ar: 'تاريخكم 📈', en: 'Your history 📈' },
+  home: { ar: 'الرئيسية', en: 'Home' },
+  background: { ar: 'الخلفية', en: 'Background' },
+  bgRemove: { ar: 'شيل الخلفية', en: 'Remove background' },
+  uploading: { ar: 'بنرفع الصورة…', en: 'Uploading…' },
+  invitedWait: { ar: 'الدعوة اتبعتت لـ {name}. أول ما يقبلها هتبدأ اللعبة على طول.', en: 'Invite sent to {name}. The game starts as soon as they accept.' },
+  invitedYou: { ar: '{name} عازمك على Love U Meter', en: '{name} invited you to Love U Meter' },
+  accept: { ar: 'يلا بينا', en: "Let's play" },
+  declined: { ar: 'اللعبة دي اتلغت أو الدعوة اترفضت.', en: 'This game was cancelled or the invite was declined.' },
+  notFound: { ar: 'مش لاقيين اللعبة دي.', en: "We couldn't find this game." },
+  levelDone: { ar: 'خلصتوا {level}!', en: '{level} complete!' },
+} satisfies Record<string, Record<Lang, string>>
+
+export type GKey = keyof typeof G
+
+export function g(lang: Lang, k: GKey, vars: Record<string, string | number> = {}) {
+  return G[k][lang].replace(/\{(\w+)\}/g, (_, v) => String(vars[v] ?? ''))
+}
+
+export const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '')
