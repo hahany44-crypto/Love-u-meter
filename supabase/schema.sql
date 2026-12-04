@@ -139,6 +139,14 @@ create policy "couple resets its used questions"
   on public.used_questions for delete to authenticated
   using (auth.uid() in (user_low, user_high));
 
+-- ---------- API access (needed when "Grant API access to new tables" is off) ----------
+grant usage on schema public to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update on public.rooms to authenticated;
+grant select, insert, update on public.room_answers to authenticated;
+grant select, insert, delete on public.used_questions to authenticated;
+grant execute on function public.is_room_member(uuid) to authenticated;
+
 -- ---------- Realtime ----------
 alter publication supabase_realtime add table public.rooms;
 alter publication supabase_realtime add table public.room_answers;
