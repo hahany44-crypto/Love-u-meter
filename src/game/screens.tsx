@@ -43,6 +43,8 @@ export type Ctx = {
 }
 
 const nameFor = (c: Ctx, uid: string) => (uid === c.me ? c.meName : c.partnerName)
+/** Content text with gender applied: [m|f] is me, <m|f> is `about` (the partner by default). */
+const gx = (c: Ctx, s: string, about = c.partnerId) => gtext(s, c.meG, about === c.me ? c.meG : c.partnerG)
 
 /** Shows the action button until I've acted, then "waiting for partner". */
 function ReadyOrWait({ c, label, value = { ok: true }, disabled }: { c: Ctx; label: string; value?: any; disabled?: boolean }) {
@@ -253,12 +255,12 @@ function PickQuestion({ c, q, title, kicker }: { c: Ctx; q: PersonalQ; title: st
 
 export function L2Self({ c }: { c: Ctx }) {
   const q = selfQuestionFor(c.room, c.me, c.step.i)
-  return <PickQuestion c={c} q={q} title={q.self[c.lang]} kicker={c.t('aboutYou')} />
+  return <PickQuestion c={c} q={q} title={gx(c, q.self[c.lang])} kicker={c.t('aboutYou')} />
 }
 
 export function L2Guess({ c }: { c: Ctx }) {
   const q = selfQuestionFor(c.room, c.partnerId, c.step.i)
-  return <PickQuestion c={c} q={q} title={fill(q.guess[c.lang], { name: c.partnerName })} kicker={c.t('guessFor', { name: c.partnerName })} />
+  return <PickQuestion c={c} q={q} title={gx(c, fill(q.guess[c.lang], { name: c.partnerName }))} kicker={c.t('guessFor', { name: c.partnerName })} />
 }
 
 function RevealOne({ c, owner }: { c: Ctx; owner: string }) {
@@ -271,7 +273,7 @@ function RevealOne({ c, owner }: { c: Ctx; owner: string }) {
   const badge = score === 1 ? c.t('right') : score > 0 ? c.t('partly', { p: Math.round(score * 100) }) : c.t('wrong')
   return (
     <div className="panel stack">
-      <div className="tc" style={{ fontWeight: 800 }}>{fill(q.guess[c.lang], { name: nameFor(c, owner) })}</div>
+      <div className="tc" style={{ fontWeight: 800 }}>{gx(c, fill(q.guess[c.lang], { name: nameFor(c, owner) }), owner)}</div>
       <div className="two">
         <div className="stack" style={{ gap: 6 }}>
           <span className="muted small">{c.t('chose', { name: nameFor(c, owner) }, owner)}</span>
@@ -430,7 +432,7 @@ export function L3Mini({ c }: { c: Ctx }) {
     <div className="play">
       <Dots i={c.step.i} />
       <div className="kicker">{topicById(topic).emoji} {topicById(topic).name[c.lang]}</div>
-      <QuestionBox emoji={item.emoji}>{item.q[c.lang]}</QuestionBox>
+      <QuestionBox emoji={item.emoji}>{gx(c, item.q[c.lang])}</QuestionBox>
       <div className="options">
         {order.map((oi, k) => (
           <Choice key={oi} index={k} label={item.options[c.lang][oi]} selected={ch === oi} disabled={done} onClick={() => setChoice(oi)} />
@@ -438,7 +440,7 @@ export function L3Mini({ c }: { c: Ctx }) {
       </div>
       {item.follow && ch !== undefined && (
         <>
-          <div className="tc" style={{ fontWeight: 800 }}>{item.follow.q[c.lang]}</div>
+          <div className="tc" style={{ fontWeight: 800 }}>{gx(c, item.follow.q[c.lang])}</div>
           <div className="options">
             {item.follow.options[c.lang].map((o, i) => (
               <Choice key={i} index={i} label={o} selected={fo === i} disabled={done} onClick={() => setFollow(i)} />
@@ -465,7 +467,7 @@ export function L3MiniReveal({ c }: { c: Ctx }) {
   return (
     <div className="play">
       <Dots i={c.step.i} />
-      <QuestionBox emoji={item.emoji}>{item.q[c.lang]}</QuestionBox>
+      <QuestionBox emoji={item.emoji}>{gx(c, item.q[c.lang])}</QuestionBox>
       {quiz && (
         <div className="stack" style={{ gap: 6 }}>
           <span className="muted small tc">{c.t('correctIs')}</span>
@@ -477,7 +479,7 @@ export function L3MiniReveal({ c }: { c: Ctx }) {
           <div key={uid} className="answer-card stack" style={{ gap: 6 }}>
             <div className="who">{nameFor(c, uid)}</div>
             <p>{item.options[c.lang][a.choice]} {quiz ? (a.choice === item.answer ? '✅' : '❌') : ''}</p>
-            {item.follow && <p className="muted small">{item.follow.q[c.lang]} {item.follow.options[c.lang][a.follow]}</p>}
+            {item.follow && <p className="muted small">{gx(c, item.follow.q[c.lang])} {item.follow.options[c.lang][a.follow]}</p>}
           </div>
         ))}
       </div>
@@ -507,7 +509,7 @@ function bonds(c: Ctx, s: Scores): string[] {
       if (guessScore(c.room, c.answers, guesser, i) < 0.5) continue
       const owner = guesser === c.me ? c.partnerId : c.me
       const q = selfQuestionFor(c.room, owner, i)
-      out.push(c.t('bondKnow', { a: nameFor(c, guesser), b: nameFor(c, owner), q: fill(q.guess[L], { name: nameFor(c, owner) }) }, guesser))
+      out.push(c.t('bondKnow', { a: nameFor(c, guesser), b: nameFor(c, owner), q: gx(c, fill(q.guess[L], { name: nameFor(c, owner) }), owner) }, guesser))
     }
   }
   for (let i = 0; i < PER_LEVEL; i++) {
