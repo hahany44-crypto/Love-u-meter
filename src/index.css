@@ -1,18 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Lalezar&display=swap');
 
 :root {
-  --ink: #12020a;
-  --wine: #2c0612;
+  --ink: #16040a;
+  --wine: #2a0710;
   --wine-2: #4a0b1d;
-  --crimson: #8c0d29;
-  --red: #e3173e;
-  --rose: #ff5c7a;
-  --blush: #ffc9d3;
-  --pearl: #fff4f6;
+  --crimson: #9b1030;
+  --red: #e0173f;
+  --rose: #ff6f8a;
+  --blush: #ffd5dd;
+  --pearl: #fff7f8;
   --line: rgba(255, 201, 211, 0.32);
   --glow: 0 0 24px rgba(255, 92, 122, 0.55);
-  --display: 'Lalezar', 'Cairo', system-ui, sans-serif;
-  --body: 'Cairo', system-ui, sans-serif;
+  --display: 'Alexandria', system-ui, sans-serif;
+  --body: 'Alexandria', system-ui, sans-serif;
   color-scheme: dark;
 }
 
@@ -307,3 +306,12 @@ button.loz:hover:not(:disabled) { filter: drop-shadow(0 0 10px rgba(255, 92, 122
 
 /* love card */
 .love-card .card-canvas { width: min(100%, 420px); height: auto; aspect-ratio: 1080 / 1350; margin: 0 auto; display: block; border-radius: 18px; box-shadow: var(--glow); }
+
+/* ---- Style A «سهرة»: one family (Alexandria), weight does the work ---- */
+h1, h2, h3, .hero-title, .verdict, .kicker, .meter .num, .score-box b, .brand { font-weight: 900; letter-spacing: -0.5px; }
+.hero-title { text-shadow: none; background: linear-gradient(180deg, #fff 30%, #ffc1cd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-title .u { -webkit-text-fill-color: var(--red); }
+.question > span { font-weight: 800; }
+.stage { background: radial-gradient(60% 45% at 50% 0%, rgba(224, 23, 63, 0.35), transparent 70%), radial-gradient(120% 80% at 50% 120%, #5b0b20, transparent 60%), #16040a; }
+.loz > span { background: linear-gradient(180deg, #2e0812, #1a050b); }
+.loz { background: linear-gradient(90deg, #ff9aae, #fff, #ff9aae); }

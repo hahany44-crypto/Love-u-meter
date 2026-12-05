@@ -96,15 +96,15 @@ export async function drawLoveCard(canvas: HTMLCanvasElement, d: CardData): Prom
   ctx.direction = rtl ? 'rtl' : 'ltr'
 
   ctx.fillStyle = c.blush
-  ctx.font = `64px ${display}`
+  ctx.font = `900 64px ${display}`
   ctx.fillText('Love U Meter', cx, 140)
 
   // names
   ctx.fillStyle = c.pearl
-  ctx.font = `92px ${display}`
+  ctx.font = `900 92px ${display}`
   const names = `${d.names[0]} ❤️ ${d.names[1]}`
   let size = 92
-  while (ctx.measureText(names).width > CARD_W - 160 && size > 48) ctx.font = `${(size -= 4)}px ${display}`
+  while (ctx.measureText(names).width > CARD_W - 160 && size > 48) ctx.font = `900 ${(size -= 4)}px ${display}`
   ctx.fillText(names, cx, 270)
   ctx.direction = 'ltr'
   ctx.fillStyle = c.blush
@@ -116,11 +116,11 @@ export async function drawLoveCard(canvas: HTMLCanvasElement, d: CardData): Prom
   ctx.fillStyle = c.red
   ctx.shadowColor = c.rose
   ctx.shadowBlur = 40
-  ctx.font = `200px ${display}`
+  ctx.font = `900 200px ${display}`
   ctx.fillText(`${d.last}%`, cx, 560)
   ctx.shadowBlur = 0
   ctx.fillStyle = c.blush
-  ctx.font = `700 34px ${body}`
+  ctx.font = `700 30px ${body}`
   ctx.fillText(T('last'), cx, 615)
 
   // stats
@@ -128,7 +128,7 @@ export async function drawLoveCard(canvas: HTMLCanvasElement, d: CardData): Prom
   stats.forEach(([v, l], i) => {
     const x = cx + (i === 0 ? -170 : 170) * (rtl ? -1 : 1)
     ctx.fillStyle = c.pearl
-    ctx.font = `72px ${display}`
+    ctx.font = `900 72px ${display}`
     ctx.fillText(v, x, 730)
     ctx.fillStyle = c.blush
     ctx.font = `600 30px ${body}`
@@ -145,7 +145,7 @@ export async function drawLoveCard(canvas: HTMLCanvasElement, d: CardData): Prom
 
   // love line
   ctx.fillStyle = c.pearl
-  ctx.font = `800 40px ${body}`
+  ctx.font = `800 36px ${body}`
   for (const l of wrap(ctx, rtl ? `«${d.line}»` : `“${d.line}”`, CARD_W - 200).slice(0, 2)) {
     ctx.fillText(l, cx, y)
     y += 56
@@ -170,7 +170,7 @@ export async function drawLoveCard(canvas: HTMLCanvasElement, d: CardData): Prom
   const wMax = CARD_W - 180 - 280
   ctx.textAlign = rtl ? 'right' : 'left'
   ctx.fillStyle = c.pearl
-  ctx.font = `700 34px ${body}`
+  ctx.font = `700 30px ${body}`
   let wy = qy + 60
   for (const l of wrap(ctx, T('warn'), wMax)) {
     ctx.fillText(l, wx, wy)
