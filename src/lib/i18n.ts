@@ -18,6 +18,8 @@ const S = {
   pinBad: { ar: 'الرقم السري لازم يكون 4 أرقام', en: 'The PIN must be 4 digits' },
   pinWarn: { ar: 'احفظ الرقم السري كويس، مفيش طريقة نرجّعهولك.', en: "Keep your PIN safe. There's no way to recover it." },
   remember: { ar: 'تذكرني', en: 'Remember me' },
+  legacyLink: { ar: 'عامل حساب قديم بالإيميل؟ ادخل من هنا', en: 'Made your account with an email? Log in here' },
+  pinLink: { ar: 'رجوع للدخول باسم المستخدم والرقم السري', en: 'Back to username and PIN' },
   wrongLogin: { ar: 'اسم المستخدم أو الرقم السري غلط', en: 'Wrong username or PIN' },
   genderQ: { ar: 'انت ولد ولا بنت؟ عشان نكلمك صح 😊', en: 'Are you a boy or a girl? So we talk to you right 😊' },
   boy: { ar: 'ولد', en: 'Boy' },

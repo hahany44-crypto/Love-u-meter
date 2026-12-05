@@ -19,6 +19,7 @@ An online game for couples: three rounds, a compatibility meter, and a summary o
 2. من **SQL Editor** اعمل **New query**، والزق محتوى ملف `supabase/schema.sql` كله، واضغط **Run**.
    - بعده اعمل New query تانية والزق `supabase/migrations/002_v2.sql` واضغط **Run** (ده بيضيف النوع ولد/بنت وتسجيل الـ PIN).
    - من **Authentication → Sign In / Providers → Email** اقفل **Confirm email**. التسجيل بقى باسم المستخدم ورقم سري من 4 أرقام، من غير إيميل.
+   - الحسابات القديمة اللي اتعملت بإيميل وباسورد لسه شغالة: من شاشة الدخول اضغط «عامل حساب قديم بالإيميل؟».
 3. من **Project Settings → API** انسخ:
    - `Project URL`
    - `anon public` key

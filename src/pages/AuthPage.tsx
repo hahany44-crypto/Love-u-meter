@@ -24,6 +24,10 @@ export default function AuthPage() {
   const [displayName, setDisplayName] = useState('')
   const [gender, setGender] = useState<Gender | null>(null)
   const [remember, setRem] = useState(rememberOn())
+  // v1 accounts were made with a real email and password; they keep logging in that way.
+  const [legacy, setLegacy] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
@@ -32,6 +36,14 @@ export default function AuthPage() {
     e.preventDefault()
     setErr(null)
     setInfo(null)
+    if (legacy) {
+      setBusy(true)
+      setRemember(remember)
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+      setBusy(false)
+      if (error) setErr(/invalid/i.test(error.message) ? t(lang, 'wrongLogin') : error.message)
+      return
+    }
     if (!validUsername(username)) return setErr(t(lang, 'usernameBad'))
     if (!validPin(pin)) return setErr(t(lang, 'pinBad'))
     const u = normalizeUsername(username)
@@ -77,9 +89,21 @@ export default function AuthPage() {
           <form className="panel stack" onSubmit={submit}>
             <div className="tabs">
               <button type="button" className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>{t(lang, 'login')}</button>
-              <button type="button" className={mode === 'signup' ? 'on' : ''} onClick={() => setMode('signup')}>{t(lang, 'signup')}</button>
+              <button type="button" className={mode === 'signup' ? 'on' : ''} onClick={() => { setMode('signup'); setLegacy(false) }}>{t(lang, 'signup')}</button>
             </div>
 
+            {legacy ? (
+              <>
+                <div className="field">
+                  <label htmlFor="em">{t(lang, 'email')}</label>
+                  <input id="em" className="input" dir="ltr" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                </div>
+                <div className="field">
+                  <label htmlFor="pw">{t(lang, 'password')}</label>
+                  <input id="pw" className="input" dir="ltr" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+                </div>
+              </>
+            ) : (<>
             {mode === 'signup' && (
               <div className="field">
                 <label htmlFor="dn">{t(lang, 'displayName')}</label>
@@ -105,6 +129,7 @@ export default function AuthPage() {
                 <GenderButtons value={gender} onPick={setGender} />
               </div>
             )}
+            </>)}
             <label className="check">
               <input type="checkbox" checked={remember} onChange={(e) => setRem(e.target.checked)} />
               <span>{t(lang, 'remember')}</span>
@@ -113,7 +138,12 @@ export default function AuthPage() {
             {err && <div className="err">{err}</div>}
             {info && <div className="ok">{info}</div>}
 
-            <button className="btn big" disabled={busy}>{mode === 'login' ? t(lang, 'login') : t(lang, 'signup')}</button>
+            <button className="btn big" disabled={busy}>{mode === 'login' || legacy ? t(lang, 'login') : t(lang, 'signup')}</button>
+            {mode === 'login' && (
+              <button type="button" className="btn ghost sm" onClick={() => { setLegacy(!legacy); setErr(null) }}>
+                {legacy ? t(lang, 'pinLink') : t(lang, 'legacyLink')}
+              </button>
+            )}
           </form>
 
           <div className="tc">
