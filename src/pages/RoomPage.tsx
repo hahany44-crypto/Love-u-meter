@@ -10,6 +10,7 @@ import {
 } from '../game/engine'
 import { createRoom, uploadBackground } from '../game/actions'
 import { g } from '../game/strings'
+import { gtext } from '../lib/gender'
 import * as S from '../game/screens'
 
 export default function RoomPage() {
@@ -83,7 +84,7 @@ export default function RoomPage() {
       const scores = computeScores(room, answers)
       Object.assign(patch, { status: 'finished', scores, finished_at: new Date().toISOString() })
       supabase.from('used_questions').upsert(
-        usedIdsForGame(room, scores.topic).map((qid) => ({ user_low: room.user_low, user_high: room.user_high, qid })),
+        usedIdsForGame(room, scores.topic, answers).map((qid) => ({ user_low: room.user_low, user_high: room.user_high, qid })),
         { onConflict: 'user_low,user_high,qid', ignoreDuplicates: true },
       ).then(() => {})
     }
@@ -115,6 +116,8 @@ export default function RoomPage() {
   const meName = nameOf(people[me] ?? profile)
   const partnerName = nameOf(people[partnerId])
   const step = STEPS[Math.min(room.step, FINAL_STEP)]
+  const genderOf = (uid: string) => (uid === me ? profile.gender : people[uid]?.gender) ?? null
+  const t: S.Ctx['t'] = (key, vars, who = partnerId) => gtext(g(lang, key, vars), genderOf(me), genderOf(who))
 
   async function submit(value: any) {
     if (!room) return
@@ -141,7 +144,8 @@ export default function RoomPage() {
   }
 
   const ctx: S.Ctx = {
-    room, answers, me, partnerId, meName, partnerName, lang, step, busy, submit,
+    room, answers, me, partnerId, meName, partnerName, lang, step, busy, submit, t,
+    meG: genderOf(me), partnerG: genderOf(partnerId),
     mine: answerOf(answers, me, step.key),
     theirs: answerOf(answers, partnerId, step.key),
     playAgain: async () => nav(`/room/${await createRoom(me, partnerId, room.lang)}`),
@@ -154,13 +158,13 @@ export default function RoomPage() {
     body = me === room.host_id ? (
       <div className="play tc stack">
         <div className="big-emoji">💌</div>
-        <h2 style={{ lineHeight: 1.5 }}>{g(lang, 'invitedWait', { name: partnerName })}</h2>
+        <h2 style={{ lineHeight: 1.5 }}>{t('invitedWait', { name: partnerName })}</h2>
         <Waiting text={g(lang, 'waitingFor', { name: partnerName })} />
       </div>
     ) : (
       <div className="play tc stack">
         <div className="big-emoji">💌</div>
-        <h2>{g(lang, 'invitedYou', { name: partnerName })}</h2>
+        <h2>{t('invitedYou', { name: partnerName })}</h2>
         <div><button className="btn big" onClick={() => supabase.from('rooms').update({ status: 'active' }).eq('id', room.id).then(loadRoom)}>{g(lang, 'accept')}</button></div>
       </div>
     )
@@ -169,7 +173,8 @@ export default function RoomPage() {
     body =
       k === 'welcome' ? <S.Welcome c={ctx} />
       : k === 'l1_intro' ? <S.Intro c={ctx} n={1} />
-      : k === 'l1_answer' ? <S.L1Answer key={step.key} c={ctx} />
+      : k === 'l1_ask' ? <S.L1Ask key={step.key} c={ctx} />
+      : k === 'l1_advise' ? <S.L1Advise key={step.key} c={ctx} />
       : k === 'l1_rate' ? <S.L1Rate key={step.key} c={ctx} />
       : k === 'l1_result' ? <S.L1Result c={ctx} />
       : k === 'l2_intro' ? <S.Intro c={ctx} n={2} />

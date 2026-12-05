@@ -1,4 +1,4 @@
-import { GENERAL } from '../content/general'
+import { ADVICE } from '../content/advice'
 import { PERSONAL } from '../content/personal'
 import { MINI, TOPICS, miniByTopic } from '../content/topics'
 import type { TopicId } from '../content/types'
@@ -6,7 +6,7 @@ import type { TopicId } from '../content/types'
 // ---------------------------------------------------------------- types
 
 export type Plan = {
-  l1: string[] // 5 general question ids
+  l1Suggest: { host: string[]; guest: string[] } // suggestions offered to each asker, 5 each
   l2: { host: string[]; guest: string[] } // 5 each; host[i] is a question ABOUT the host
   mini: Record<TopicId, string[]> // 5 mini items per topic, used for whichever topic wins
   seed: number
@@ -43,7 +43,7 @@ export type Answer = { room_id: string; user_id: string; step_key: string; value
 
 export type StepKind =
   | 'welcome'
-  | 'l1_intro' | 'l1_answer' | 'l1_rate' | 'l1_result'
+  | 'l1_intro' | 'l1_ask' | 'l1_advise' | 'l1_rate' | 'l1_result'
   | 'l2_intro' | 'l2_self' | 'l2_guess' | 'l2_reveal' | 'l2_result'
   | 'l3_intro' | 'l3_rank' | 'l3_result' | 'l3_mini' | 'l3_mini_reveal'
   | 'final'
@@ -58,7 +58,8 @@ export function buildSteps(): Step[] {
   const s: Step[] = [{ key: 'welcome', kind: 'welcome', level: 0, i: 0 }]
   s.push({ key: 'l1_intro', kind: 'l1_intro', level: 1, i: 0 })
   for (let i = 0; i < PER_LEVEL; i++) {
-    s.push({ key: `l1_answer_${i}`, kind: 'l1_answer', level: 1, i })
+    s.push({ key: `l1_ask_${i}`, kind: 'l1_ask', level: 1, i })
+    s.push({ key: `l1_advise_${i}`, kind: 'l1_advise', level: 1, i })
     s.push({ key: `l1_rate_${i}`, kind: 'l1_rate', level: 1, i })
   }
   s.push({ key: 'l1_result', kind: 'l1_result', level: 1, i: 0 })
@@ -127,7 +128,9 @@ function pick(pool: string[], isUsed: (id: string) => boolean, n: number, rnd: (
 export function makePlan(hostId: string, guestId: string, used: Set<string>): Plan {
   const seed = Math.floor(Math.random() * 2 ** 31)
   const rnd = mulberry32(seed)
-  const l1 = pick(GENERAL.map((q) => q.id), (id) => used.has(id), PER_LEVEL, rnd)
+  const adviceIds = ADVICE.map((q) => q.id)
+  const sHost = pick(adviceIds, (id) => used.has(id), PER_LEVEL, rnd)
+  const sGuest = pick(adviceIds, (id) => used.has(id), PER_LEVEL, rnd, sHost)
   const personalIds = PERSONAL.map((q) => q.id)
   const host = pick(personalIds, (id) => used.has(`${id}:${hostId}`), PER_LEVEL, rnd)
   const guest = pick(personalIds, (id) => used.has(`${id}:${guestId}`), PER_LEVEL, rnd, host)
@@ -135,14 +138,17 @@ export function makePlan(hostId: string, guestId: string, used: Set<string>): Pl
   for (const t of TOPICS) {
     mini[t.id] = pick(miniByTopic(t.id).map((m) => m.id), (id) => used.has(id), PER_LEVEL, rnd)
   }
-  return { l1, l2: { host, guest }, mini, seed }
+  return { l1Suggest: { host: sHost, guest: sGuest }, l2: { host, guest }, mini, seed }
 }
 
 /** Question ids to mark as seen once a game ends. */
-export function usedIdsForGame(room: Room, topic: TopicId): string[] {
+export function usedIdsForGame(room: Room, topic: TopicId, answers: Answer[] = []): string[] {
   const p = room.plan
+  const sent = answers
+    .filter((a) => a.step_key.startsWith('l1_ask_') && typeof a.value?.sid === 'string')
+    .map((a) => a.value.sid as string)
   return [
-    ...p.l1,
+    ...new Set(sent),
     ...p.l2.host.map((id) => `${id}:${room.host_id}`),
     ...p.l2.guest.map((id) => `${id}:${room.guest_id}`),
     ...p.mini[topic],
@@ -151,7 +157,6 @@ export function usedIdsForGame(room: Room, topic: TopicId): string[] {
 
 // ---------------------------------------------------------------- lookups
 
-export const generalById = (id: string) => GENERAL.find((q) => q.id === id)!
 export const personalById = (id: string) => PERSONAL.find((q) => q.id === id)!
 export const miniById = (id: string) => MINI.find((q) => q.id === id)!
 
