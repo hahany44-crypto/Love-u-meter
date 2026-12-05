@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { supabase, nameOf, type Profile } from '../lib/supabase'
+import { supabase, nameOf, type Profile, PROFILE_COLS } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { t, useUiLang } from '../lib/i18n'
 import { Stage } from '../components/ui'
@@ -43,7 +43,7 @@ export default function HistoryPage() {
       setRooms(list)
       const ids = [...new Set(list.flatMap((r) => [r.host_id, r.guest_id]))]
       if (ids.length) {
-        const { data: ps } = await supabase.from('profiles').select('id, username, display_name').in('id', ids)
+        const { data: ps } = await supabase.from('profiles').select(PROFILE_COLS).in('id', ids)
         setPeople(Object.fromEntries((ps ?? []).map((p) => [p.id, p])))
       }
       setLoaded(true)

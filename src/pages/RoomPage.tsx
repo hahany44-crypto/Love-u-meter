@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { supabase, nameOf, type Profile } from '../lib/supabase'
+import { supabase, nameOf, type Profile, PROFILE_COLS } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { applyDir, useUiLang } from '../lib/i18n'
 import { Brand, Stage, Toast, Waiting } from '../components/ui'
@@ -61,7 +61,7 @@ export default function RoomPage() {
   // player names
   useEffect(() => {
     if (!room) return
-    supabase.from('profiles').select('id, username, display_name').in('id', [room.host_id, room.guest_id])
+    supabase.from('profiles').select(PROFILE_COLS).in('id', [room.host_id, room.guest_id])
       .then(({ data }) => setPeople(Object.fromEntries((data ?? []).map((p) => [p.id, p]))))
   }, [room?.host_id, room?.guest_id])
 

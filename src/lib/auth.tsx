@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { supabase, type Profile } from './supabase'
+import { supabase, type Profile, PROFILE_COLS } from './supabase'
 
 type Ctx = { session: Session | null; profile: Profile | null; ready: boolean; refresh: () => Promise<void> }
 const AuthCtx = createContext<Ctx>({ session: null, profile: null, ready: false, refresh: async () => {} })
@@ -12,7 +12,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function loadProfile(s: Session | null) {
     if (!s) return setProfile(null)
-    const { data } = await supabase.from('profiles').select('id, username, display_name').eq('id', s.user.id).maybeSingle()
+    const { data } = await supabase.from('profiles').select(PROFILE_COLS).eq('id', s.user.id).maybeSingle()
     setProfile(data)
   }
 

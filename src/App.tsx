@@ -8,13 +8,15 @@ import AuthPage from './pages/AuthPage'
 import HomePage from './pages/HomePage'
 import RoomPage from './pages/RoomPage'
 import HistoryPage from './pages/HistoryPage'
+import GenderPage from './pages/GenderPage'
 
 function Routed() {
-  const { session, ready } = useAuth()
+  const { session, profile, ready } = useAuth()
   const lang = useUiLang()
   useEffect(() => applyDir(lang), [lang])
   if (!ready) return <><Stage /><div className="center muted">{t(lang, 'loading')}</div></>
   if (!session) return <AuthPage />
+  if (profile && !profile.gender) return <GenderPage />
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />

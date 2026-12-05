@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { supabase, nameOf, type Profile } from '../lib/supabase'
+import { supabase, nameOf, type Profile, PROFILE_COLS } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { t, useUiLang, setUiLang } from '../lib/i18n'
 import { Brand, Stage, Toast } from '../components/ui'
@@ -46,7 +46,7 @@ export default function HomePage() {
     setRooms(list)
     const ids = [...new Set(list.flatMap((r) => [r.host_id, r.guest_id]))]
     if (ids.length) {
-      const { data: ps } = await supabase.from('profiles').select('id, username, display_name').in('id', ids)
+      const { data: ps } = await supabase.from('profiles').select(PROFILE_COLS).in('id', ids)
       setPeople(Object.fromEntries((ps ?? []).map((p) => [p.id, p])))
     }
   }, [profile])
@@ -71,7 +71,7 @@ export default function HomePage() {
     setBusy(true)
     try {
       const uname = partner.trim().replace(/^@/, '')
-      const { data: other } = await supabase.from('profiles').select('id, username, display_name').ilike('username', uname.replace(/[\\%_]/g, '\\$&')).maybeSingle()
+      const { data: other } = await supabase.from('profiles').select(PROFILE_COLS).ilike('username', uname.replace(/[\\%_]/g, '\\$&')).maybeSingle()
       if (!other) throw new Error(t(lang, 'noSuchUser'))
       if (other.id === profile.id) throw new Error(t(lang, 'notYourself'))
       nav(`/room/${await createRoom(profile.id, other.id, gameLang)}`)
