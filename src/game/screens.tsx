@@ -3,7 +3,7 @@ import { adviceById } from '../content/advice'
 import { useIdle } from './useIdle'
 
 import type { Lang, PersonalQ, TopicId } from '../content/types'
-import { TOPICS, topicById } from '../content/topics'
+import { topicById } from '../content/topics'
 import { Choice, Confetti, Meter, QuestionBox, Waiting } from '../components/ui'
 import {
   MAX_PICKS, PER_LEVEL, answerOf, choicesOf, togglePick, computeScores, guessScore, level1Score, level2Score, questionScore,
@@ -313,7 +313,7 @@ export function L2Result({ c }: { c: Ctx }) {
 
 export function L3Rank({ c }: { c: Ctx }) {
   const [order, setOrder] = useState<TopicId[]>([])
-  const left = TOPICS.filter((t) => !order.includes(t.id))
+  const left = c.room.plan.topics.filter((id) => !order.includes(id)).map(topicById)
   const move = (i: number, d: -1 | 1) => {
     const o = order.slice()
     ;[o[i], o[i + d]] = [o[i + d], o[i]]
@@ -357,7 +357,7 @@ export function L3Rank({ c }: { c: Ctx }) {
       </ol>
       <div className="row" style={{ justifyContent: 'center' }}>
         {order.length > 0 && <button className="btn ghost" onClick={() => setOrder([])}>{c.t('reset')}</button>}
-        <button className="btn big" disabled={c.busy || order.length !== TOPICS.length} onClick={() => c.submit({ order })}>{c.t('rankDone')}</button>
+        <button className="btn big" disabled={c.busy || order.length !== c.room.plan.topics.length} onClick={() => c.submit({ order })}>{c.t('rankDone')}</button>
       </div>
     </div>
   )
@@ -385,7 +385,7 @@ function RankList({ lang, order, title, highlight }: { lang: Lang; order: TopicI
 
 export function currentTopic(c: Ctx): TopicId {
   const { a, b } = rankings(c.room, c.answers)
-  return a && b ? sharedTopic(a, b) : 'love'
+  return a && b ? sharedTopic(a, b) : c.room.plan.topics[0]
 }
 
 export function L3Result({ c }: { c: Ctx }) {

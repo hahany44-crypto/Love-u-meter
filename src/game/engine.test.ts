@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { STEPS, guessScore, level1Score, level2Score, makePlan, questionScore, togglePick, usedIdsForGame, type Answer, type Room } from './engine'
 import { ADVICE } from '../content/advice'
+import { TOPICS, miniById as miniLookup } from '../content/topics'
+import { rankCompat, sharedTopic } from './engine'
 
 const H = 'host-id', G = 'guest-id'
 const room = (plan = makePlan(H, G, new Set())): Room => ({
@@ -82,5 +84,39 @@ describe('round two: multi-select', () => {
     const r = room()
     const a = [ans(H, 'l2_self_0', { choice: 3 }), ans(G, 'l2_guess_0', { choice: 3 })]
     expect(guessScore(r, a, G, 0)).toBe(1)
+  })
+})
+
+describe('round three: 10 topics from the pool', () => {
+  it('plans 10 distinct topics, each with 5 of its own mini items', () => {
+    const p = makePlan(H, G, new Set())
+    expect(p.topics).toHaveLength(10)
+    expect(new Set(p.topics).size).toBe(10)
+    expect(Object.keys(p.mini).sort()).toEqual([...p.topics].sort())
+    for (const t of p.topics) {
+      expect(p.mini[t]).toHaveLength(5)
+      for (const id of p.mini[t]) expect(miniLookup(id)?.topic).toBe(t)
+    }
+  })
+
+  it('prefers unseen topics and still fills 10 when all were seen', () => {
+    const all = new Set(TOPICS.map((t) => `topic:${t.id}`))
+    expect(makePlan(H, G, all).topics).toHaveLength(10)
+    const seenButTen = new Set(TOPICS.slice(10).map((t) => `topic:${t.id}`))
+    expect(makePlan(H, G, seenButTen).topics.sort()).toEqual(TOPICS.slice(0, 10).map((t) => t.id).sort())
+  })
+
+  it('records the 10 shown topics as used', () => {
+    const r = room()
+    const used = usedIdsForGame(r, r.plan.topics[0], [])
+    for (const t of r.plan.topics) expect(used).toContain(`topic:${t}`)
+  })
+
+  it('ranks and finds the shared topic on any id list', () => {
+    const a = ['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8', 'x9', 'x10']
+    const b = ['x3', 'x1', 'x2', 'x4', 'x5', 'x6', 'x7', 'x8', 'x9', 'x10']
+    expect(rankCompat(a, a)).toBe(100)
+    expect(rankCompat(a, [...a].reverse())).toBe(0)
+    expect(sharedTopic(a, b)).toBe('x1')
   })
 })

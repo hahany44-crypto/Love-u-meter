@@ -9,9 +9,8 @@ export type GeneralQ = { id: string; tone: 'deep' | 'funny' | 'light'; text: L }
 /** `multi`: the owner may pick 1–3 options, and so may the guesser. */
 export type PersonalQ = { id: string; self: L; guess: L; options: LOpts; multi?: boolean }
 
-export type TopicId =
-  | 'food' | 'love' | 'drama' | 'jealousy' | 'death'
-  | 'travel' | 'laughter' | 'dancing' | 'crying' | 'sports'
+/** Topic ids are open-ended: the pool has 100; the first ten are the v1 words. */
+export type TopicId = string
 
 export type Topic = { id: TopicId; emoji: string; name: L }
 

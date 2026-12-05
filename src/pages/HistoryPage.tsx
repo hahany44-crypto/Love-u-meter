@@ -117,7 +117,7 @@ export default function HistoryPage() {
                 <h3>{h(lang, 'topics')}</h3>
                 <div className="pool">
                   {topTopics.map(([tp, n]) => (
-                    <span key={tp} className="chip">{topicById(tp as any).emoji} {topicById(tp as any).name[lang]} ×{n}</span>
+                    <span key={tp} className="chip">{topicById(tp).emoji} {topicById(tp).name[lang]} ×{n}</span>
                   ))}
                 </div>
               </div>

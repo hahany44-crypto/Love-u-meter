@@ -1,6 +1,6 @@
 import { ADVICE } from '../content/advice'
 import { PERSONAL } from '../content/personal'
-import { MINI, TOPICS, miniByTopic } from '../content/topics'
+import { TOPICS, miniById as findMini, miniByTopic } from '../content/topics'
 import type { TopicId } from '../content/types'
 
 // ---------------------------------------------------------------- types
@@ -8,7 +8,8 @@ import type { TopicId } from '../content/types'
 export type Plan = {
   l1Suggest: { host: string[]; guest: string[] } // suggestions offered to each asker, 5 each
   l2: { host: string[]; guest: string[] } // 5 each; host[i] is a question ABOUT the host
-  mini: Record<TopicId, string[]> // 5 mini items per topic, used for whichever topic wins
+  topics: TopicId[] // the 10 words this game ranks
+  mini: Record<TopicId, string[]> // 5 mini items for each of those 10, used for whichever topic wins
   seed: number
 }
 
@@ -51,6 +52,7 @@ export type StepKind =
 export type Step = { key: string; kind: StepKind; level: 0 | 1 | 2 | 3 | 4; i: number }
 
 export const PER_LEVEL = 5
+export const TOPICS_PER_GAME = 10
 
 // ---------------------------------------------------------------- steps
 
@@ -134,11 +136,12 @@ export function makePlan(hostId: string, guestId: string, used: Set<string>): Pl
   const personalIds = PERSONAL.map((q) => q.id)
   const host = pick(personalIds, (id) => used.has(`${id}:${hostId}`), PER_LEVEL, rnd)
   const guest = pick(personalIds, (id) => used.has(`${id}:${guestId}`), PER_LEVEL, rnd, host)
-  const mini = {} as Record<TopicId, string[]>
-  for (const t of TOPICS) {
-    mini[t.id] = pick(miniByTopic(t.id).map((m) => m.id), (id) => used.has(id), PER_LEVEL, rnd)
+  const topics = pick(TOPICS.map((t) => t.id), (id) => used.has(`topic:${id}`), TOPICS_PER_GAME, rnd)
+  const mini: Record<TopicId, string[]> = {}
+  for (const t of topics) {
+    mini[t] = pick(miniByTopic(t).map((m) => m.id), (id) => used.has(id), PER_LEVEL, rnd)
   }
-  return { l1Suggest: { host: sHost, guest: sGuest }, l2: { host, guest }, mini, seed }
+  return { l1Suggest: { host: sHost, guest: sGuest }, l2: { host, guest }, topics, mini, seed }
 }
 
 /** Question ids to mark as seen once a game ends. */
@@ -151,14 +154,15 @@ export function usedIdsForGame(room: Room, topic: TopicId, answers: Answer[] = [
     ...new Set(sent),
     ...p.l2.host.map((id) => `${id}:${room.host_id}`),
     ...p.l2.guest.map((id) => `${id}:${room.guest_id}`),
-    ...p.mini[topic],
+    ...p.topics.map((t) => `topic:${t}`),
+    ...(p.mini[topic] ?? []),
   ]
 }
 
 // ---------------------------------------------------------------- lookups
 
 export const personalById = (id: string) => PERSONAL.find((q) => q.id === id)!
-export const miniById = (id: string) => MINI.find((q) => q.id === id)!
+export const miniById = (id: string) => findMini(id)!
 
 export function answerOf(answers: Answer[], userId: string, key: string) {
   return answers.find((a) => a.user_id === userId && a.step_key === key)?.value
@@ -240,7 +244,7 @@ export function rankCompat(a: TopicId[], b: TopicId[]) {
 
 /** First shared love: the topic both players place highest (by the worse of the two ranks). */
 export function sharedTopic(a: TopicId[], b: TopicId[]): TopicId {
-  return TOPICS.map((t) => t.id).sort((x, y) => {
+  return [...a].sort((x, y) => {
     const mx = Math.max(a.indexOf(x), b.indexOf(x))
     const my = Math.max(a.indexOf(y), b.indexOf(y))
     if (mx !== my) return mx - my
@@ -255,7 +259,7 @@ export function sharedTop(a: TopicId[], b: TopicId[], k = 3) {
 export function miniAgreement(room: Room, answers: Answer[], topic: TopicId) {
   let agree = 0
   let total = 0
-  room.plan.mini[topic].forEach((id, i) => {
+  ;(room.plan.mini[topic] ?? []).forEach((id, i) => {
     const item = miniById(id)
     const x = answerOf(answers, room.host_id, `l3_mini_${i}`)
     const y = answerOf(answers, room.guest_id, `l3_mini_${i}`)
@@ -277,7 +281,7 @@ export function computeScores(room: Room, answers: Answer[]): Scores {
   const l2 = level2Score(room, answers)
   const { a, b } = rankings(room, answers)
   const l3 = a && b ? rankCompat(a, b) : 0
-  const topic = a && b ? sharedTopic(a, b) : 'love'
+  const topic = a && b ? sharedTopic(a, b) : room.plan.topics[0]
   const m = miniAgreement(room, answers, topic)
   return {
     l1,

@@ -14,7 +14,8 @@ export const TOPICS: Topic[] = [
   { id: 'sports', emoji: '⚽', name: { ar: 'الرياضة', en: 'Sports' } },
 ]
 
-export const topicById = (id: TopicId) => TOPICS.find((t) => t.id === id)!
+/** Unknown ids (a topic removed from the pool) still render, so old history never breaks. */
+export const topicById = (id: TopicId): Topic => TOPICS.find((t) => t.id === id) ?? { id, emoji: '❤️', name: { ar: id, en: id } }
 
 const eatTonight = {
   q: { ar: 'تاكلوها على العشا النهارده؟', en: 'Having it for dinner tonight?' },
@@ -111,3 +112,4 @@ export const MINI: MiniItem[] = [
 ]
 
 export const miniByTopic = (t: TopicId) => MINI.filter((m) => m.topic === t)
+export const miniById = (id: string) => MINI.find((m) => m.id === id)
