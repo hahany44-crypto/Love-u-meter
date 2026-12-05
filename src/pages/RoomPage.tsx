@@ -12,6 +12,8 @@ import { createRoom, uploadBackground } from '../game/actions'
 import { g } from '../game/strings'
 import { gtext } from '../lib/gender'
 import * as S from '../game/screens'
+import { cardDataFrom } from '../components/LoveCard'
+import type { CardData } from '../game/loveCard'
 
 export default function RoomPage() {
   const { id = '' } = useParams()
@@ -25,6 +27,7 @@ export default function RoomPage() {
   const [missing, setMissing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
+  const [card, setCard] = useState<CardData | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   const loadRoom = useCallback(async () => {
@@ -65,6 +68,23 @@ export default function RoomPage() {
     supabase.from('profiles').select(PROFILE_COLS).in('id', [room.host_id, room.guest_id])
       .then(({ data }) => setPeople(Object.fromEntries((data ?? []).map((p) => [p.id, p]))))
   }, [room?.host_id, room?.guest_id])
+
+  // the love card, once this game is finished and both names are known
+  const finished = room?.status === 'finished'
+  useEffect(() => {
+    if (!finished || !room || !profile) return
+    const partnerId = room.host_id === profile.id ? room.guest_id : room.host_id
+    const partner = people[partnerId]
+    if (!partner) return
+    supabase.from('rooms').select('*').eq('status', 'finished').eq('user_low', room.user_low).eq('user_high', room.user_high)
+      .order('finished_at', { ascending: true }).limit(500)
+      .then(({ data }) => setCard(cardDataFrom(
+        room.lang,
+        { id: profile.id, name: nameOf(profile), username: profile.username },
+        { id: partner.id, name: nameOf(partner), username: partner.username },
+        (data ?? []) as Room[],
+      )))
+  }, [finished, room?.id, room?.lang, profile, people])
 
   // the room's language drives direction while inside it
   useEffect(() => {
@@ -145,7 +165,7 @@ export default function RoomPage() {
 
   const ctx: S.Ctx = {
     room, answers, me, partnerId, meName, partnerName, lang, step, busy, submit, t,
-    meG: genderOf(me), partnerG: genderOf(partnerId),
+    meG: genderOf(me), partnerG: genderOf(partnerId), card,
     mine: answerOf(answers, me, step.key),
     theirs: answerOf(answers, partnerId, step.key),
     playAgain: async () => nav(`/room/${await createRoom(me, partnerId, room.lang)}`),

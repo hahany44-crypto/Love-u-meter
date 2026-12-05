@@ -8,6 +8,8 @@ import { TopNav } from './HomePage'
 import { verdict, type Room } from '../game/engine'
 import { topicById } from '../content/topics'
 import type { Lang } from '../content/types'
+import { LoveCard, cardDataFrom } from '../components/LoveCard'
+import { pairFromParam } from '../game/loveCard'
 
 const H = {
   title: { ar: 'تاريخ علاقتكم ❤️', en: 'Your story so far ❤️' },
@@ -58,7 +60,7 @@ export default function HistoryPage() {
   }, [rooms, profile])
 
   if (!profile) return null
-  const partner = params.get('with') || partners[0]
+  const partner = pairFromParam(params.get('pair'), profile.id) || params.get('with') || partners[0]
   const games = rooms.filter((r) => r.scores && [r.host_id, r.guest_id].includes(partner))
   const totals = games.map((r) => r.scores!.total)
   const avg = totals.length ? Math.round(totals.reduce((a, b) => a + b, 0) / totals.length) : 0
@@ -122,6 +124,16 @@ export default function HistoryPage() {
                 </div>
               </div>
             )}
+
+            {people[partner] && (() => {
+              const d = cardDataFrom(
+                lang,
+                { id: profile.id, name: nameOf(profile), username: profile.username },
+                { id: partner, name: nameOf(people[partner]), username: people[partner].username },
+                games,
+              )
+              return d && <LoveCard data={d} />
+            })()}
 
             <ul className="list">
               {games.slice().reverse().map((r) => (

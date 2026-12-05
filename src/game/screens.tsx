@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { adviceById } from '../content/advice'
 import { useIdle } from './useIdle'
+import { LoveCard } from '../components/LoveCard'
+import type { CardData } from './loveCard'
 
 import type { Lang, PersonalQ, TopicId } from '../content/types'
 import { topicById } from '../content/topics'
@@ -33,6 +35,8 @@ export type Ctx = {
   goHistory: () => void
   goHome: () => void
   meG: Gender | null
+  /** The couple's love card, once their games are loaded (final screen only). */
+  card?: CardData | null
   partnerG: Gender | null
   /** Game string with the reader's and partner's gender applied. */
   t: (key: GKey, vars?: Record<string, string | number>, who?: string) => string
@@ -540,6 +544,7 @@ export function Final({ c }: { c: Ctx }) {
         </ul>
         <p style={{ margin: 0, lineHeight: 1.9, fontWeight: 600 }}>{c.t('bondClose')}</p>
       </section>
+      {c.card && <LoveCard data={c.card} />}
       <div className="row wrap" style={{ justifyContent: 'center' }}>
         <button className="btn big" onClick={c.playAgain}>{c.t('playAgain')}</button>
         <button className="btn white" onClick={c.goHistory}>{c.t('seeHistory')}</button>

@@ -304,3 +304,6 @@ button.loz:hover:not(:disabled) { filter: drop-shadow(0 0 10px rgba(255, 92, 122
 @media (prefers-reduced-motion: reduce) {
   .beams, .pulse-heart, .confetti i, .play { animation: none; }
 }
+
+/* love card */
+.love-card .card-canvas { width: min(100%, 420px); height: auto; aspect-ratio: 1080 / 1350; margin: 0 auto; display: block; border-radius: 18px; box-shadow: var(--glow); }
