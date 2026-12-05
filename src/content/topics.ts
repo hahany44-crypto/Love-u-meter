@@ -6,8 +6,10 @@ import t4 from './topics/t4'
 import t5 from './topics/t5'
 import t6 from './topics/t6'
 import t7 from './topics/t7'
+import t8 from './topics/t8'
+import t9 from './topics/t9'
 
-const PACKS = [t1, t2, t3, t4, t5, t6, t7]
+const PACKS = [t1, t2, t3, t4, t5, t6, t7, t8, t9]
 
 // Round three: the pool of words. The first ten are the v1 words; the rest come from ./topics/*.
 const BASE_TOPICS: Topic[] = [
