@@ -1,7 +1,12 @@
 import type { LOpts, MiniItem, Topic, TopicId } from './types'
+import t1 from './topics/t1'
+import t2 from './topics/t2'
+import t3 from './topics/t3'
 
-// Level 3: the ten words both players rank.
-export const TOPICS: Topic[] = [
+const PACKS = [t1, t2, t3]
+
+// Round three: the pool of words. The first ten are the v1 words; the rest come from ./topics/*.
+const BASE_TOPICS: Topic[] = [
   { id: 'food', emoji: '🍽️', name: { ar: 'الأكل', en: 'Food' } },
   { id: 'love', emoji: '❤️', name: { ar: 'الحب', en: 'Love' } },
   { id: 'drama', emoji: '🎭', name: { ar: 'الدراما', en: 'Drama' } },
@@ -15,6 +20,8 @@ export const TOPICS: Topic[] = [
 ]
 
 /** Unknown ids (a topic removed from the pool) still render, so old history never breaks. */
+export const TOPICS: Topic[] = [...BASE_TOPICS, ...PACKS.flatMap((p) => p.topics)]
+
 export const topicById = (id: TopicId): Topic => TOPICS.find((t) => t.id === id) ?? { id, emoji: '❤️', name: { ar: id, en: id } }
 
 const eatTonight = {
@@ -28,7 +35,7 @@ const travelThere = {
 const whoOpts: LOpts = { ar: ['أنا', 'شريكي', 'الاتنين', 'ولا حد 😂'], en: ['Me', 'My partner', 'Both of us', 'Neither 😂'] }
 
 // Each topic has at least six items; a game uses five unseen ones.
-export const MINI: MiniItem[] = [
+const BASE_MINI: MiniItem[] = [
   // ---- Food: name the dish, then "dinner tonight?"
   { id: 'food-1', topic: 'food', emoji: '🍕', q: { ar: 'الأكلة دي اسمها إيه؟', en: 'What is this dish called?' }, options: { ar: ['بيتزا', 'برجر', 'شاورما', 'كريب'], en: ['Pizza', 'Burger', 'Shawarma', 'Crêpe'] }, answer: 0, follow: eatTonight },
   { id: 'food-2', topic: 'food', emoji: '🍣', q: { ar: 'الأكلة دي اسمها إيه؟', en: 'What is this dish called?' }, options: { ar: ['سوشي', 'سمك مشوي', 'صيادية', 'جمبري'], en: ['Sushi', 'Grilled fish', 'Fish & rice', 'Shrimp'] }, answer: 0, follow: eatTonight },
@@ -110,6 +117,8 @@ export const MINI: MiniItem[] = [
   { id: 'sports-5', topic: 'sports', emoji: '🧘', q: { ar: 'نتمرن الصبح ولا بالليل؟', en: 'Work out in the morning or at night?' }, options: { ar: ['الصبح', 'بالليل', 'لما نفتكر 😅', 'مش بنتمرن'], en: ['Morning', 'Night', 'Whenever we remember 😅', "We don't"] } },
   { id: 'sports-6', topic: 'sports', emoji: '🏆', q: { ar: 'بتشجعوا نفس الفريق؟', en: 'Do you support the same team?' }, options: { ar: ['أيوه', 'لأ ودي مشكلة 😤', 'مش بنتابع', 'بنشجع اللي بيكسب'], en: ['Yes', 'No, and it is a problem 😤', "We don't follow", 'Whoever is winning'] } },
 ]
+
+export const MINI: MiniItem[] = [...BASE_MINI, ...PACKS.flatMap((p) => p.mini)]
 
 export const miniByTopic = (t: TopicId) => MINI.filter((m) => m.topic === t)
 export const miniById = (id: string) => MINI.find((m) => m.id === id)
