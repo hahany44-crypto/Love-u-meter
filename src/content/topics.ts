@@ -2,8 +2,10 @@ import type { LOpts, MiniItem, Topic, TopicId } from './types'
 import t1 from './topics/t1'
 import t2 from './topics/t2'
 import t3 from './topics/t3'
+import t4 from './topics/t4'
+import t5 from './topics/t5'
 
-const PACKS = [t1, t2, t3]
+const PACKS = [t1, t2, t3, t4, t5]
 
 // Round three: the pool of words. The first ten are the v1 words; the rest come from ./topics/*.
 const BASE_TOPICS: Topic[] = [
