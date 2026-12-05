@@ -6,7 +6,8 @@ export type LOpts = { ar: string[]; en: string[] }
 export type GeneralQ = { id: string; tone: 'deep' | 'funny' | 'light'; text: L }
 
 /** Level 2 — a player answers about themselves; the partner then guesses. */
-export type PersonalQ = { id: string; self: L; guess: L; options: LOpts }
+/** `multi`: the owner may pick 1–3 options, and so may the guesser. */
+export type PersonalQ = { id: string; self: L; guess: L; options: LOpts; multi?: boolean }
 
 export type TopicId =
   | 'food' | 'love' | 'drama' | 'jealousy' | 'death'

@@ -182,21 +182,42 @@ export function level1Score(room: Room, answers: Answer[]) {
   return r.length ? Math.round(r.reduce((a, b) => a + b, 0) / r.length) : 0
 }
 
-/** Did `guesser` correctly guess the partner's own answer at index i? */
-export function guessedRight(room: Room, answers: Answer[], guesser: string, i: number) {
+export const MAX_PICKS = 3
+
+/** Single questions keep one pick; multi questions toggle up to MAX_PICKS. */
+export function togglePick(picks: number[], i: number, multi: boolean): number[] {
+  if (!multi) return [i]
+  if (picks.includes(i)) return picks.filter((x) => x !== i)
+  return picks.length >= MAX_PICKS ? picks : [...picks, i]
+}
+
+/** Picks stored in an answer: `{ choices }` (v2) or `{ choice }` (v1). */
+export function choicesOf(v: any): number[] {
+  if (Array.isArray(v?.choices)) return v.choices
+  return typeof v?.choice === 'number' ? [v.choice] : []
+}
+
+/** Share of a guess that is right: correct picks / max(owner's picks, guesser's picks). */
+export function questionScore(truth: number[], guess: number[]): number {
+  const n = Math.max(truth.length, guess.length)
+  if (!n) return 0
+  return guess.filter((x) => truth.includes(x)).length / n
+}
+
+/** How well `guesser` guessed the partner's own answer at index i (0..1). */
+export function guessScore(room: Room, answers: Answer[], guesser: string, i: number): number {
   const partner = guesser === room.host_id ? room.guest_id : room.host_id
-  const truth = answerOf(answers, partner, `l2_self_${i}`)?.choice
-  const guess = answerOf(answers, guesser, `l2_guess_${i}`)?.choice
-  return truth !== undefined && truth === guess
+  const truth = choicesOf(answerOf(answers, partner, `l2_self_${i}`))
+  const guess = choicesOf(answerOf(answers, guesser, `l2_guess_${i}`))
+  return questionScore(truth, guess)
 }
 
 export function level2Score(room: Room, answers: Answer[]) {
-  let right = 0
+  let sum = 0
   for (let i = 0; i < PER_LEVEL; i++) {
-    if (guessedRight(room, answers, room.host_id, i)) right++
-    if (guessedRight(room, answers, room.guest_id, i)) right++
+    sum += guessScore(room, answers, room.host_id, i) + guessScore(room, answers, room.guest_id, i)
   }
-  return Math.round((right / (PER_LEVEL * 2)) * 100)
+  return Math.round((sum / (PER_LEVEL * 2)) * 100)
 }
 
 export function rankings(room: Room, answers: Answer[]) {

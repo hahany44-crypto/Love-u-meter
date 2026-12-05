@@ -50,6 +50,8 @@ const G = {
   guessed: { ar: '{name} <خمّن|خمّنت>', en: '{name} guessed' },
   right: { ar: 'صح! 🎯', en: 'Right! 🎯' },
   wrong: { ar: 'مش المرة دي', en: 'Not this time' },
+  partly: { ar: 'جزء منها صح: {p}%', en: 'Partly right: {p}%' },
+  upTo3: { ar: 'تقدر[|ي] تختار[|ي] لحد ٣', en: 'You can pick up to 3' },
   l2ResultLbl: { ar: 'معرفتكم ببعض', en: 'How well you know each other' },
   l2Correct: { ar: 'خمّنتوا صح {n} من 10', en: 'You guessed {n} of 10 right' },
   rankHelp: { ar: 'اضغط[|ي] على الكلمات بالترتيب: الأول هو أكتر حاجة بتحب[|ي]ها', en: 'Tap the words in order: first is the one you love most' },

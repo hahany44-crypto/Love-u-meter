@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { adviceById } from '../content/advice'
 import { useIdle } from './useIdle'
 
-import type { Lang, TopicId } from '../content/types'
+import type { Lang, PersonalQ, TopicId } from '../content/types'
 import { TOPICS, topicById } from '../content/topics'
 import { Choice, Confetti, Meter, QuestionBox, Waiting } from '../components/ui'
 import {
-  PER_LEVEL, answerOf, computeScores, guessedRight, level1Score, level2Score,
+  MAX_PICKS, PER_LEVEL, answerOf, choicesOf, togglePick, computeScores, guessScore, level1Score, level2Score, questionScore,
   miniById, optionOrder, rankCompat, rankings, selfQuestionFor, sharedTopic, verdict,
   type Answer, type Room, type Scores, type Step,
 } from './engine'
@@ -217,73 +217,71 @@ export function L1Result({ c }: { c: Ctx }) {
 // ---------------------------------------------------------------- level 2
 
 function OptionGrid({ opts, picked, onPick, disabled, states }: {
-  opts: string[]; picked?: number; onPick?: (i: number) => void; disabled?: boolean; states?: (i: number) => 'right' | 'dim' | undefined
+  opts: string[]; picked: number[]; onPick?: (i: number) => void; disabled?: boolean; states?: (i: number) => 'right' | 'dim' | undefined
 }) {
   const cls = opts.length === 12 ? 'options months' : opts.length > 6 ? 'options many' : 'options'
   return (
     <div className={cls}>
       {opts.map((o, i) => (
-        <Choice key={i} index={i} label={o} selected={picked === i} state={states?.(i)} disabled={disabled} onClick={() => onPick?.(i)} />
+        <Choice key={i} index={i} label={o} selected={picked.includes(i)} state={states?.(i)} disabled={disabled} onClick={() => onPick?.(i)} />
       ))}
+    </div>
+  )
+}
+
+function PickQuestion({ c, q, title, kicker }: { c: Ctx; q: PersonalQ; title: string; kicker: string }) {
+  const [picks, setPicks] = useState<number[]>([])
+  const shown = c.mine ? choicesOf(c.mine) : picks
+  const ok = picks.length >= 1 && picks.length <= (q.multi ? MAX_PICKS : 1)
+  return (
+    <div className="play">
+      <Dots i={c.step.i} />
+      <div className="kicker">{kicker}</div>
+      <QuestionBox>{title}</QuestionBox>
+      {q.multi && !c.mine && <div className="tc muted small">{c.t('upTo3')} ({picks.length}/{MAX_PICKS})</div>}
+      <OptionGrid opts={q.options[c.lang]} picked={shown} disabled={!!c.mine} onPick={(i) => setPicks((p) => togglePick(p, i, !!q.multi))} />
+      {c.mine ? <Waiting text={c.t('waitingFor', { name: c.partnerName })} /> : (
+        <div className="tc"><button className="btn big" disabled={c.busy || !ok} onClick={() => c.submit({ choices: picks })}>{c.t('send')}</button></div>
+      )}
     </div>
   )
 }
 
 export function L2Self({ c }: { c: Ctx }) {
   const q = selfQuestionFor(c.room, c.me, c.step.i)
-  const [pick, setPick] = useState<number | undefined>()
-  const chosen = c.mine?.choice ?? pick
-  return (
-    <div className="play">
-      <Dots i={c.step.i} />
-      <div className="kicker">{c.t('aboutYou')}</div>
-      <QuestionBox>{q.self[c.lang]}</QuestionBox>
-      <OptionGrid opts={q.options[c.lang]} picked={chosen} disabled={!!c.mine} onPick={setPick} />
-      {c.mine ? <Waiting text={c.t('waitingFor', { name: c.partnerName })} /> : (
-        <div className="tc"><button className="btn big" disabled={c.busy || pick === undefined} onClick={() => c.submit({ choice: pick })}>{c.t('send')}</button></div>
-      )}
-    </div>
-  )
+  return <PickQuestion c={c} q={q} title={q.self[c.lang]} kicker={c.t('aboutYou')} />
 }
 
 export function L2Guess({ c }: { c: Ctx }) {
   const q = selfQuestionFor(c.room, c.partnerId, c.step.i)
-  const [pick, setPick] = useState<number | undefined>()
-  const chosen = c.mine?.choice ?? pick
-  return (
-    <div className="play">
-      <Dots i={c.step.i} />
-      <div className="kicker">{c.t('guessFor', { name: c.partnerName })}</div>
-      <QuestionBox>{fill(q.guess[c.lang], { name: c.partnerName })}</QuestionBox>
-      <OptionGrid opts={q.options[c.lang]} picked={chosen} disabled={!!c.mine} onPick={setPick} />
-      {c.mine ? <Waiting text={c.t('waitingFor', { name: c.partnerName })} /> : (
-        <div className="tc"><button className="btn big" disabled={c.busy || pick === undefined} onClick={() => c.submit({ choice: pick })}>{c.t('send')}</button></div>
-      )}
-    </div>
-  )
+  return <PickQuestion c={c} q={q} title={fill(q.guess[c.lang], { name: c.partnerName })} kicker={c.t('guessFor', { name: c.partnerName })} />
 }
 
 function RevealOne({ c, owner }: { c: Ctx; owner: string }) {
   const guesser = owner === c.me ? c.partnerId : c.me
   const q = selfQuestionFor(c.room, owner, c.step.i)
   const opts = q.options[c.lang]
-  const truth = answerOf(c.answers, owner, `l2_self_${c.step.i}`)?.choice
-  const guess = answerOf(c.answers, guesser, `l2_guess_${c.step.i}`)?.choice
-  const ok = guessedRight(c.room, c.answers, guesser, c.step.i)
+  const truth = choicesOf(answerOf(c.answers, owner, `l2_self_${c.step.i}`))
+  const guess = choicesOf(answerOf(c.answers, guesser, `l2_guess_${c.step.i}`))
+  const score = questionScore(truth, guess)
+  const badge = score === 1 ? c.t('right') : score > 0 ? c.t('partly', { p: Math.round(score * 100) }) : c.t('wrong')
   return (
     <div className="panel stack">
       <div className="tc" style={{ fontWeight: 800 }}>{fill(q.guess[c.lang], { name: nameFor(c, owner) })}</div>
       <div className="two">
         <div className="stack" style={{ gap: 6 }}>
           <span className="muted small">{c.t('chose', { name: nameFor(c, owner) }, owner)}</span>
-          <Choice index={truth} label={opts[truth]} state="right" disabled />
+          {truth.map((x) => <Choice key={x} index={x} label={opts[x]} state="right" disabled />)}
         </div>
         <div className="stack" style={{ gap: 6 }}>
           <span className="muted small">{c.t('guessed', { name: nameFor(c, guesser) }, guesser)}</span>
-          <Choice index={guess} label={opts[guess]} selected={!ok} state={ok ? 'right' : undefined} disabled />
+          {guess.map((x) => {
+            const hit = truth.includes(x)
+            return <Choice key={x} index={x} label={<>{opts[x]} {hit ? '✅' : '❌'}</>} selected={!hit} state={hit ? 'right' : undefined} disabled />
+          })}
         </div>
       </div>
-      <div className="tc"><span className={`badge ${ok ? 'yes' : 'no'}`}>{ok ? c.t('right') : c.t('wrong')}</span></div>
+      <div className="tc"><span className={`badge ${score === 1 ? 'yes' : score > 0 ? 'half' : 'no'}`}>{badge}</span></div>
     </div>
   )
 }
@@ -502,7 +500,7 @@ function bonds(c: Ctx, s: Scores): string[] {
   }
   for (let i = 0; i < PER_LEVEL; i++) {
     for (const guesser of [c.me, c.partnerId]) {
-      if (!guessedRight(c.room, c.answers, guesser, i)) continue
+      if (guessScore(c.room, c.answers, guesser, i) < 0.5) continue
       const owner = guesser === c.me ? c.partnerId : c.me
       const q = selfQuestionFor(c.room, owner, i)
       out.push(c.t('bondKnow', { a: nameFor(c, guesser), b: nameFor(c, owner), q: fill(q.guess[L], { name: nameFor(c, owner) }) }, guesser))
